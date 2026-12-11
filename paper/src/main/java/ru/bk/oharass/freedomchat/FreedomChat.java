@@ -24,14 +24,24 @@ public class FreedomChat extends JavaPlugin implements Listener {
         this.saveDefaultConfig();
         final FileConfiguration config = this.getConfig();
 
+        final boolean rewriteChat = config.getBoolean("rewrite-chat", true);
+        final boolean bedrockOnly = config.getBoolean("rewrite-bedrock-only", false);
         final FreedomHandler handler = new FreedomHandler(
-                config.getBoolean("rewrite-chat", true),
+                rewriteChat,
                 config.getBoolean("claim-secure-chat-enforced", false),
                 config.getBoolean("send-prevents-chat-reports-to-client", false),
-                config.getBoolean("rewrite-bedrock-only", false)
+                bedrockOnly
         );
 
         addListener(listenerKey, channel -> channel.pipeline().addAfter("packet_handler", "freedom_handler", handler));
+
+        if (rewriteChat && !bedrockOnly) {
+            final NoPendingChats noPendingChats = NoPendingChats.create(getLogger());
+            if (noPendingChats != null) {
+                getServer().getPluginManager().registerEvents(noPendingChats, this);
+                getServer().getOnlinePlayers().forEach(noPendingChats::apply);
+            }
+        }
     }
 
     @Override
