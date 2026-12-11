@@ -1,5 +1,5 @@
 plugins {
-    id("net.fabricmc.fabric-loom") version "1.17-SNAPSHOT"
+    id("net.fabricmc.fabric-loom") version "1.20-SNAPSHOT"
     id("com.gradleup.shadow") version "9.6.1"
 }
 
@@ -13,9 +13,9 @@ repositories {
 }
 
 dependencies {
-    minecraft(group = "com.mojang", name = "minecraft", version = "26.3")
-    implementation(group = "net.fabricmc", name = "fabric-loader", version = "0.19.5")
-    implementation(group = "net.fabricmc.fabric-api", name = "fabric-api", version = "0.160.5+26.3")
+    minecraft(group = "com.mojang", name = "minecraft", version = "26.4")
+    implementation(group = "net.fabricmc", name = "fabric-loader", version = "0.20.1")
+    implementation(group = "net.fabricmc.fabric-api", name = "fabric-api", version = "0.169.3+26.4")
     shade(implementation(group = "org.spongepowered", name = "configurate-yaml", version = "4.2.0"))
 }
 
