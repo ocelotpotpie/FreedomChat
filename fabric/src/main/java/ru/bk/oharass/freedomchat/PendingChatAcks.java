@@ -1,6 +1,7 @@
 package ru.bk.oharass.freedomchat;
 
 import io.netty.channel.Channel;
+import io.netty.util.AttributeKey;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import net.minecraft.network.Connection;
 import net.minecraft.network.PacketListener;
@@ -14,6 +15,7 @@ import ru.bk.oharass.freedomchat.mixins.ServerGamePacketListenerImplAccess;
 
 final class PendingChatAcks {
     private static final String PACKET_HANDLER = "packet_handler";
+    private static final AttributeKey<MessageSignature> MISSED_SIGNATURE = AttributeKey.valueOf("freedom_missed_signature");
 
     PendingChatAcks() {
     }
@@ -35,13 +37,24 @@ final class PendingChatAcks {
         final LastSeenMessagesValidator validator = ((ServerGamePacketListenerImplAccess) listener).freedomChat$getLastSeenMessages();
         synchronized (validator) {
             final ObjectList<LastSeenTrackedEntry> trackedMessages = ((LastSeenMessagesValidatorAccess) validator).freedomChat$getTrackedMessages();
-            for (int i = trackedMessages.size() - 1; i >= 0; i--) {
-                final LastSeenTrackedEntry entry = trackedMessages.get(i);
-                if (entry != null && entry.pending() && signature.equals(entry.signature())) {
-                    trackedMessages.remove(i);
-                    break;
-                }
+            final MessageSignature missed = channel.attr(MISSED_SIGNATURE).getAndSet(null);
+            if (missed != null) {
+                remove(trackedMessages, missed);
+            }
+            if (!remove(trackedMessages, signature)) {
+                channel.attr(MISSED_SIGNATURE).set(signature);
             }
         }
+    }
+
+    private static boolean remove(final ObjectList<LastSeenTrackedEntry> trackedMessages, final MessageSignature signature) {
+        for (int i = trackedMessages.size() - 1; i >= 0; i--) {
+            final LastSeenTrackedEntry entry = trackedMessages.get(i);
+            if (entry != null && entry.pending() && signature.equals(entry.signature())) {
+                trackedMessages.remove(i);
+                return true;
+            }
+        }
+        return false;
     }
 }

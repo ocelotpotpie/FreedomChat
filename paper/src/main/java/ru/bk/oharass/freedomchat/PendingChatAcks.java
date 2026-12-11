@@ -1,6 +1,7 @@
 package ru.bk.oharass.freedomchat;
 
 import io.netty.channel.Channel;
+import io.netty.util.AttributeKey;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import net.minecraft.network.Connection;
 import net.minecraft.network.PacketListener;
@@ -17,6 +18,7 @@ import java.util.logging.Logger;
 
 final class PendingChatAcks {
     private static final String PACKET_HANDLER = "packet_handler";
+    private static final AttributeKey<MessageSignature> MISSED_SIGNATURE = AttributeKey.valueOf("freedom_missed_signature");
 
     private final Logger logger;
     private final @Nullable VarHandle lastSeenMessages;
@@ -68,17 +70,28 @@ final class PendingChatAcks {
             synchronized (validator) {
                 @SuppressWarnings("unchecked")
                 final ObjectList<LastSeenTrackedEntry> trackedMessages = (ObjectList<LastSeenTrackedEntry>) this.trackedMessages.get(validator);
-                for (int i = trackedMessages.size() - 1; i >= 0; i--) {
-                    final LastSeenTrackedEntry entry = trackedMessages.get(i);
-                    if (entry != null && entry.pending() && signature.equals(entry.signature())) {
-                        trackedMessages.remove(i);
-                        break;
-                    }
+                final MessageSignature missed = channel.attr(MISSED_SIGNATURE).getAndSet(null);
+                if (missed != null) {
+                    remove(trackedMessages, missed);
+                }
+                if (!remove(trackedMessages, signature)) {
+                    channel.attr(MISSED_SIGNATURE).set(signature);
                 }
             }
         } catch (RuntimeException ex) {
             warnOnce(ex);
         }
+    }
+
+    private static boolean remove(final ObjectList<LastSeenTrackedEntry> trackedMessages, final MessageSignature signature) {
+        for (int i = trackedMessages.size() - 1; i >= 0; i--) {
+            final LastSeenTrackedEntry entry = trackedMessages.get(i);
+            if (entry != null && entry.pending() && signature.equals(entry.signature())) {
+                trackedMessages.remove(i);
+                return true;
+            }
+        }
+        return false;
     }
 
     private void warnOnce(final Exception ex) {
