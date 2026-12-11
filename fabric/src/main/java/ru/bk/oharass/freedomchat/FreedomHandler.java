@@ -73,7 +73,7 @@ public class FreedomHandler extends MessageToByteEncoder<Packet<?>> {
         final ClientboundSystemChatPacket system = new ClientboundSystemChatPacket(decoratedContent, false);
 
         s2cPlayPacketCodec.encode(buf, system);
-        pendingChatAcks.forget(ctx.channel(), msg.signature());
+        pendingChatAcks.forget(ctx.channel(), msg.signature().orElse(null));
     }
 
     private void encode(@SuppressWarnings("unused") final ChannelHandlerContext ctx, final ClientboundLoginPacket msg, final FriendlyByteBuf buf) {
