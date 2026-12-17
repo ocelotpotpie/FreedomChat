@@ -6,12 +6,12 @@ plugins {
 paperweight.reobfArtifactConfiguration = io.papermc.paperweight.userdev.ReobfArtifactConfiguration.MOJANG_PRODUCTION
 
 dependencies {
-    paperweight.paperDevBundle("26.4.build.+")
+    paperweight.paperDevBundle("26.4.1.build.+")
 }
 
 tasks {
     runServer {
-        minecraftVersion("26.4")
+        minecraftVersion("26.4.1")
     }
 
     processResources {
