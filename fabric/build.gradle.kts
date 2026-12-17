@@ -13,9 +13,9 @@ repositories {
 }
 
 dependencies {
-    minecraft(group = "com.mojang", name = "minecraft", version = "26.4")
+    minecraft(group = "com.mojang", name = "minecraft", version = "26.4.1")
     implementation(group = "net.fabricmc", name = "fabric-loader", version = "0.20.1")
-    implementation(group = "net.fabricmc.fabric-api", name = "fabric-api", version = "0.169.3+26.4")
+    implementation(group = "net.fabricmc.fabric-api", name = "fabric-api", version = "0.169.5+26.4.1")
     shade(implementation(group = "org.spongepowered", name = "configurate-yaml", version = "4.2.0"))
 }
 
